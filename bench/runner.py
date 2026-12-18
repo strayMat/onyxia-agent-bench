@@ -25,6 +25,7 @@ from bench.agents import materialize, parse_transcript
 from bench.cellenv import GIT_IDENTITY_EMAIL, GIT_IDENTITY_NAME
 from bench.opencode_driver import BaseDriver
 from bench.report import render_markdown
+from bench.skill_usage import skills_used
 from bench.schema import (
     AXES,
     VALID_STATUSES,
@@ -384,6 +385,7 @@ def _build_rec(task_id: str, config_id: str, seed: int, run: RunResult,
         "permission_rejections": t.permission_rejections,
         "tool_errors": t.tool_errors,
         "subagent_calls": t.subagent_calls,
+        "skills_used": skills_used(t),
         "wall_clock_s": round(run.wall_clock_s, 3),
         "agent_s": round(run.agent_s, 3),
         "exit_code": run.exit_code,

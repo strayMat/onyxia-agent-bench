@@ -107,10 +107,13 @@ def materialize_claude(config: ConfigSpec, configs_dir: Path, workspace: Path) -
     """Traduit les couches de `config` en CLAUDE.md, .claude/skills, .claude/agents et
     .claude/settings.json. Renvoie le chemin de settings.json. Ecrit le meme manifeste de hash
     qu'opencode pour que la notation exclue ces fichiers tant qu'ils sont intacts."""
-    layer_roots = [configs_dir / "layers" / l / "root" for l in config.layers]
+    from bench.configs import _deep_merge, parse_layer, skill_kept
+    parsed = [parse_layer(e) for e in config.layers]
+    layer_roots = [configs_dir / "layers" / name / "root" for name, _, _ in parsed]
+    skill_filter = {configs_dir / "layers" / name / "root": (keep, drop)
+                    for name, keep, drop in parsed}
     patch: dict = {}
-    from bench.configs import _deep_merge
-    for layer in config.layers:
+    for layer, _, _ in parsed:
         p = configs_dir / "layers" / layer / "opencode.patch.json"
         if p.exists():
             _deep_merge(patch, json.loads(p.read_text(encoding="utf-8")))
@@ -134,8 +137,9 @@ def materialize_claude(config: ConfigSpec, configs_dir: Path, workspace: Path) -
         skills = root / ".opencode" / "skills"
         if skills.is_dir():
             has_skills = True
+            keep, drop = skill_filter[root]
             for src in skills.rglob("*"):
-                if src.is_file():
+                if src.is_file() and skill_kept(src.relative_to(skills).parts[0], keep, drop):
                     dst = workspace / ".claude" / "skills" / src.relative_to(skills)
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(src, dst)

@@ -135,6 +135,9 @@ class MlflowLogger:
         cs = combined_score(axis_scores)
         if cs is not None:
             metrics["score_combined"] = cs
+        # skills consultees (bench/skill_usage.py) : 1 metrique par skill, filtrable dans l'UI
+        from bench.skill_usage import skills_used
+        metrics.update({f"skill_{k}": v for k, v in skills_used(t).items()})
         metrics.update({k: v for k, v in extra_metrics.items()
                         if isinstance(v, (int, float)) and not isinstance(v, bool)})
         ts = int(time.time() * 1000)

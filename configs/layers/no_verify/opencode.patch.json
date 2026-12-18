@@ -1,0 +1,16 @@
+{
+  "agent": {
+    "build": {
+      "prompt": "{file:./prompts/shared/base.md}\n\n{file:./prompts/build_noverify.md}"
+    },
+    "python-ds": {
+      "prompt": "{file:./prompts/shared/base.md}\n\n{file:./prompts/python-ds.md}"
+    },
+    "r-ds": {
+      "prompt": "{file:./prompts/shared/base.md}\n\n{file:./prompts/r-ds.md}"
+    },
+    "mlops": {
+      "prompt": "{file:./prompts/shared/base.md}\n\n{file:./prompts/mlops.md}"
+    }
+  }
+}

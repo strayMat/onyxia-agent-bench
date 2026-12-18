@@ -9,3 +9,34 @@ configs:
   C2: [agents_md, skills]                          # + skills a la demande
   C3: [agents_md, skills, commands]                # + commandes
   C4: [agents_md, skills, commands, guardrails]    # config complete (garde-fous + routage)
+
+  # ---- Ablation : leave-one-out depuis C4 (apport marginal = C4 - C4_no_X) ----------------
+  # (C4 sans guardrails = C3, deja defini.)
+  C4_no_agents_md: [skills, commands, guardrails]
+  C4_no_skills:    [agents_md, commands, guardrails]
+  C4_no_commands:  [agents_md, skills, guardrails]  # == C4 pour --agent claude (commandes inertes) : controle nul
+
+  # ---- Ablation : guardrails decoupe en morceaux (configs/layers/gr_*) ---------------------
+  # C4_split doit se comporter comme C4 (test_ablation_layers.py verifie l'egalite de la config
+  # materialisee) ; les autres retirent UN morceau.
+  C4_split:           [agents_md, skills, commands, gr_assets, gr_permissions, gr_runtime, gr_build, gr_specialists, gr_reviewer]
+  C4_no_permissions:  [agents_md, skills, commands, gr_assets, gr_runtime, gr_build, gr_specialists, gr_reviewer]
+  C4_no_runtime:      [agents_md, skills, commands, gr_assets, gr_permissions, gr_build, gr_specialists, gr_reviewer]
+  C4_no_specialists:  [agents_md, skills, commands, gr_assets, gr_permissions, gr_runtime, gr_build, gr_reviewer]
+  C4_no_build_prompt: [agents_md, skills, commands, gr_assets, gr_permissions, gr_runtime, gr_specialists, gr_reviewer]
+  # boucle de verification = contrat de fin + sous-agent reviewer (couples : le prompt build
+  # impose le gate @reviewer, on retire donc les deux ensemble)
+  C4_no_verify:       [agents_md, skills, commands, gr_assets, gr_permissions, gr_runtime, gr_build, gr_specialists, no_verify]
+
+  # ---- Ablation : un seul composant ajoute a C0 (apport isole = C0_X - C0) -----------------
+  C0_skills:     [skills]
+  C0_guardrails: [guardrails]
+
+# ---- Ablation par skill : configs generees, une par dossier de configs/layers/skills ------------
+# (syntaxe de couche : `skills[-x]` retire la skill x, `skills[+x]` ne garde qu'elle)
+#   C4_noskill_<x> : C4 privee de la skill x     -> apport marginal de x = C4 - C4_noskill_<x>
+#   C1_skill_<x>   : AGENTS.md + la seule skill x -> apport isole de x  = C1_skill_<x> - C1
+# Selection en ligne de commande par motif : --configs 'C0,C4,C4_noskill_*'
+generate:
+  drop_each_skill: {from: C4, prefix: C4_noskill_}
+  only_each_skill: {from: C1, prefix: C1_skill_}
