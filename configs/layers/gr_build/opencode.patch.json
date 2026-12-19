@@ -1,0 +1,41 @@
+{
+  "agent": {
+    "build": {
+      "mode": "primary",
+      "model": "onyxia/qwen4-35b-moe",
+      "temperature": 0.2,
+      "prompt": "{file:./prompts/shared/base.md}\n\n{file:./prompts/build.md}\n\n{file:./prompts/shared/completion-contract.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "plan": {
+      "mode": "primary",
+      "model": "onyxia/qwen4-35b-moe",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "options": {
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      },
+      "prompt": "{file:./prompts/shared/base.md}\n\n{file:./prompts/plan.md}",
+      "permission": {
+        "edit": {
+          "*": "deny",
+          ".opencode/plans/*.md": "allow"
+        },
+        "bash": {
+          "*": "ask",
+          "git status": "allow",
+          "git log*": "allow",
+          "git diff*": "allow",
+          "ls *": "allow",
+          "aws s3 ls*": "allow",
+          "mc ls*": "allow",
+          "duckdb *": "allow"
+        }
+      }
+    }
+  }
+}

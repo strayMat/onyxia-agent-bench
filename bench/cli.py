@@ -68,6 +68,19 @@ def _csv(s: str) -> list[str]:
     return [x.strip() for x in s.split(",") if x.strip()]
 
 
+def expand_config_ids(ids: list[str], all_configs: dict) -> list[str]:
+    """Ids de config, motifs fnmatch acceptes (`C4_noskill_*`), ordre conserve, sans doublon."""
+    import fnmatch
+    out: list[str] = []
+    for i in ids:
+        matches = [c for c in all_configs if fnmatch.fnmatchcase(c, i)] if any(
+            ch in i for ch in "*?[") else [i]
+        if not matches or any(m not in all_configs for m in matches):
+            raise SystemExit(f"config inconnue : {i!r} (voir `python -m bench list`)")
+        out += [m for m in matches if m not in out]
+    return out
+
+
 def select_tasks(all_tasks: dict, tasks_arg: str | None, suite: str) -> list:
     """Taches a lancer. `--tasks` explicite prime toujours ; sinon on filtre par suite.
 
@@ -186,7 +199,7 @@ def cmd_run(args):
     base, all_configs = load_ladder(CONFIGS_DIR)
 
     tasks = select_tasks(all_tasks, args.tasks, args.suite)
-    config_ids = _csv(args.configs)
+    config_ids = expand_config_ids(_csv(args.configs), all_configs)
     configs = [all_configs[c] for c in config_ids]
 
     run_name = args.run_name or dt.datetime.now().strftime("bench-%Y%m%d-%H%M%S")

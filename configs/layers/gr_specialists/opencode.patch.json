@@ -1,0 +1,47 @@
+{
+  "agent": {
+    "python-ds": {
+      "mode": "subagent",
+      "description": "Python data science / ML specialist on Onyxia (uv, ruff, polars, pandas, scikit-learn, pyarrow, s3fs). Use to write or refactor Python code for analysis, modelling, or pipelines.",
+      "model": "onyxia/qwen4-35b-moe",
+      "temperature": 0.2,
+      "prompt": "{file:./prompts/shared/base.md}\n\n{file:./prompts/python-ds.md}\n\n{file:./prompts/shared/completion-contract.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "r-ds": {
+      "mode": "subagent",
+      "description": "R data science specialist (tidyverse, data.table, targets, renv, testthat, aws.s3, arrow). Use for any R code for analysis, modelling, or reproducible pipelines.",
+      "model": "onyxia/qwen4-35b-moe",
+      "temperature": 0.2,
+      "prompt": "{file:./prompts/shared/base.md}\n\n{file:./prompts/r-ds.md}\n\n{file:./prompts/shared/completion-contract.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "mlops": {
+      "mode": "subagent",
+      "description": "Onyxia MLOps engineer: MLflow experiment tracking, parallel training via Argo Workflows (argo submit, CronWorkflow), GitOps deployment via ArgoCD, model packaging and productionization. Use to industrialize/deploy a model or schedule recurring jobs.",
+      "model": "onyxia/qwen4-35b-moe",
+      "temperature": 0.2,
+      "prompt": "{file:./prompts/shared/base.md}\n\n{file:./prompts/mlops.md}\n\n{file:./prompts/shared/completion-contract.md}",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "dataviz-vision": {
+      "mode": "subagent",
+      "description": "Visual analysis (vision model): reads screenshots, matplotlib/ggplot charts, architecture diagrams, or dashboards to interpret them or suggest improvements. Use whenever an image is provided.",
+      "model": "onyxia/qwen3-vl",
+      "temperature": 0.3,
+      "prompt": "{file:./prompts/dataviz-vision.md}",
+      "permission": {
+        "edit": "deny",
+        "bash": "deny",
+        "task": "deny",
+        "webfetch": "deny"
+      }
+    }
+  }
+}
