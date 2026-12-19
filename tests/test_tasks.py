@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from bench.registry import discover_tasks
-from bench.runner import GradeContext
+from bench.scoring import GradeContext
 from bench.schema import Event, GradeReport, RunResult, Transcript
 
 REPO = Path(__file__).resolve().parent.parent

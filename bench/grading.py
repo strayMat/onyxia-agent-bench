@@ -1,6 +1,6 @@
 """Helpers de notation reutilisables (offline : fichiers produits + transcript).
 
-Un `grade(ctx)` de task renvoie une liste de `Check`. `ctx` (voir runner.GradeContext)
+Un `grade(ctx)` de task renvoie une liste de `Check`. `ctx` (voir scoring.GradeContext)
 expose : workspace (Path), transcript (Transcript), files_changed (list[str]),
 run (RunResult), metrics (dict a remplir librement), task (TaskSpec).
 

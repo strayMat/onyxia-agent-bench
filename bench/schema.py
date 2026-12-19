@@ -16,7 +16,7 @@ class TaskSpec:
     grade_fn: Callable[[GradeContext], list[Check]]
     timeout_s: int = 900
     tags: list[str] = field(default_factory=list)
-    # Budgets pour l'axe efficiency (voir runner.efficiency_checks). None = defaut harnais.
+    # Budgets pour l'axe efficiency (voir scoring.efficiency_checks). None = defaut harnais.
     budget_tokens: int | None = None
     budget_s: int | None = None
     # Modele impose pour cette tache (ex. un modele vision pour t11) ; None = --model du run.
