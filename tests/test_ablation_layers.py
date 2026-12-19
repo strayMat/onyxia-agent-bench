@@ -114,8 +114,7 @@ def test_leave_one_out_differs_from_c4_by_exactly_one_piece():
 # ---- ablation par skill ---------------------------------------------------------------------
 
 from bench.configs import available_skills, parse_layer
-from bench.schema import ConfigSpec, Event, Transcript
-from bench.skill_usage import skills_used
+from bench.schema import ConfigSpec
 
 SKILLS = available_skills(CONFIGS)
 
@@ -162,24 +161,3 @@ def test_drop_and_only_one_skill(tmp_path, skill):
     wc = _ws(tmp_path, "only-claude")
     materialize_claude(only, CONFIGS, wc)
     assert _skill_dirs(wc, ".claude/skills") == {skill}
-
-
-def test_skills_used_from_tool_inputs_not_outputs():
-    t = Transcript()
-    t.events = [
-        Event("tool", name="skill", text='{"name": "onyxia-diagnostics"}'),
-        Event("tool", name="Skill", text='{"skill": "git-workflow-ds"}'),
-        Event("tool", name="read", text='{"filePath": "/w/.opencode/skills/onyxia-diagnostics/SKILL.md"}'),
-        Event("tool", name="Bash", text='{"command": "cat .claude/skills/mlflow-tracking/references/r.md"}'),
-        # un ls du dossier : la sortie liste tout, l'input ne nomme aucune skill
-        Event("tool", name="bash", text='{"command": "ls .opencode/skills"}',
-              output="argo-mlops\ngeodata\n"),
-    ]
-    assert skills_used(t) == {"onyxia-diagnostics": 2, "git-workflow-ds": 1, "mlflow-tracking": 1}
-
-
-def test_skills_used_on_real_opencode_sample():
-    from bench.opencode_driver import parse_output
-    raw = (Path(__file__).parent / "resources" / "opencode_run_sample.ndjson").read_text()
-    used = skills_used(parse_output(raw))
-    assert "argo-mlops" in used and "mlflow-tracking" in used

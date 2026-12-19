@@ -34,7 +34,7 @@ _WS_SEQ = itertools.count()
 
 def workspace(tmp_path: Path, task: str, files: dict[str, str], *, commit_after=False) -> Path:
     """Workspace de cellule : `fixtures/` copiees puis commitees, `fixtures_untracked/`
-    deposees APRES le commit - meme ordre que `bench.runner._init_workspace`. Un repertoire
+    deposees APRES le commit - meme ordre que le Dockerfile de l'export Harbor. Un repertoire
     distinct par appel, pour qu'un test puisse comparer plusieurs solutions."""
     ws = tmp_path / f"cell{next(_WS_SEQ)}" / "ws"
     ws.mkdir(parents=True)

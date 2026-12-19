@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 from bench.registry import discover_tasks
-from bench.runner import GradeContext
 from bench.schema import Event, GradeReport, RunResult, Transcript
+from bench.scoring import GradeContext
 
 REPO = Path(__file__).resolve().parent.parent
 TASKS = discover_tasks(REPO / "tasks")
@@ -53,9 +53,9 @@ def test_all_tasks_handle_empty_workspace(make_ws):
 def test_t01_numeric_grading(make_ws):
     import shutil
 
-    from bench.opencode_driver import _T01_GOOD
+    good = (Path(__file__).parent / "resources" / "t01_pipeline_good.py").read_text()
     fdir = REPO / "tasks/t01_s3_parquet/fixtures"
-    ws = make_ws({"pipeline.py": _T01_GOOD})
+    ws = make_ws({"pipeline.py": good})
     shutil.copytree(fdir / "data", ws / "data")
     _, by = _grade("t01_s3_parquet", ws)
     assert by["script_runs"].passed, by["script_runs"].detail

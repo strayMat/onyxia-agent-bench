@@ -75,8 +75,8 @@ def test_t18_grader_now_credits_a_gitignored_regenerated_output(make_ws):
     import shutil
 
     from bench.registry import discover_tasks
-    from bench.runner import GradeContext
     from bench.schema import RunResult, Transcript
+    from bench.scoring import GradeContext
     repo = Path(__file__).resolve().parent.parent
     task = discover_tasks(repo / "tasks")["t18_notebook_refactor"]
     truth = json.loads((task.dir / "ground_truth.json").read_text(encoding="utf-8"))

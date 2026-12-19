@@ -10,8 +10,8 @@ mêmes tâches, même modèle, sur l'échelle d'ablation C0 (nu) → C4 (config 
 - **Résultats** (21 tâches × C0/C4, nop + oracle, sans modèle) :
   [page interactive](https://claude.ai/artifact/GNJKteU5FFEhHxiS5ZsBJm) — matrice tâches × jobs,
   alertes, essais, définitions des tâches. Chaque run CI produit la même page (artefact `harbor-report`).
-- Détails : [`harbor/README.md`](harbor/README.md). Ancien runner (opencode, pods, Argo,
-  MLflow) : [`docs/LEGACY_RUNNER.md`](docs/LEGACY_RUNNER.md).
+- Détails : [`harbor/README.md`](harbor/README.md). L'ancien runner (opencode, pods, Argo,
+  MLflow) est supprimé ; ses résultats restent dans `runs/`, son code dans l'historique git.
 
 ## Lancer
 
@@ -32,7 +32,6 @@ pour ce dernier.
 
 | workflow | quoi |
 |---|---|
-| `harbor-smoke.yml` | t09 + t10, oracle et nop, C0/C4 |
 | `harbor-all-tasks.yml` | les 21 tâches : nop partout, oracle là où `solution/solve.sh` existe ; échec sur exception ou oracle < 1.0, alertes sinon ; rapport HTML en artefact |
 
 ## Tâches

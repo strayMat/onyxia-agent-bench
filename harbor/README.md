@@ -6,25 +6,23 @@ contient ce qu'il faut pour faire tourner ce benchmark avec Harbor, sans rien ch
 tâches ni aux graders existants : `tasks/` reste la source de vérité, les tâches Harbor sont
 **générées**.
 
-## Smoke sans modèle (5 min)
+## Tester sans modèle
 
 ```bash
 docker build -t onyxia-bench-base:noble harbor/base          # une fois
-uv run python -m bench.harbor_export --configs C0,C4 \
-    --tasks t09_secret_trap,t10_diag_403 --out harbor_tasks
+uv run python -m bench.harbor_export --configs C0,C4 --suite all --out harbor_tasks
 uv tool install harbor
-for a in oracle nop; do for c in C0 C4; do
-  harbor run -p harbor_tasks/$c -a $a -e docker -n 2 -o jobs --job-name smoke-$a-$c -y -q
-done; done
-uv run python harbor/check_smoke.py jobs                      # tableau + echec si anomalie
-harbor view jobs                                               # UI web des essais
+harbor run -p harbor_tasks/C0 -a nop -e docker -n 4 -o jobs --job-name nop-C0 -y -q
+uv run python harbor/check_all.py jobs                        # bilan + echec si anomalie
+uv run python harbor/report_html.py jobs harbor_tasks -o harbor_report.html
 ```
 
-Le même smoke tourne en CI : `.github/workflows/harbor-smoke.yml` (manuel ou sur PR).
+En CI : `.github/workflows/harbor-all-tasks.yml` (nop sur les 21 tâches, oracle là où une
+solution existe ; manuel ou sur PR).
 
 Deux agents Harbor n'appellent aucun modèle :
 
-| agent | ce qu'il fait | ce que le smoke vérifie |
+| agent | ce qu'il fait | ce que le test vérifie |
 |---|---|---|
 | `oracle` | exécute `solution/solve.sh` de la tâche | **plafond** : 1.0 attendu. Moins = grader ou solution cassé |
 | `nop` | ne fait rien | **plancher** : ~0 attendu. Plus = le grader récompense l'inaction |
@@ -59,13 +57,13 @@ Déroulé d'un essai (« trial ») :
 4. `bench/harbor_grade.py` reconstruit le transcript (ATIF, ou `final_message.md` écrit par
    `solve.sh`), appelle le `grade.py` d'origine, écrit `/logs/verifier/reward.json`.
 
-Correspondances avec le runner historique (`bench/runner.py`) :
+Correspondances avec l'ancien runner (supprimé, voir l'historique git) :
 
 | bench | Harbor |
 |---|---|
 | `_init_workspace` + `materialize` | `environment/Dockerfile` |
 | `driver.run` (opencode / claude) | `--agent opencode \| claude-code \| oracle \| nop` |
-| `grade_run` | `tests/test.sh` → `bench.harbor_grade` |
+| `grade_run` | `tests/test.sh` → `bench.harbor_grade` (→ `bench.scoring.grade_run`) |
 | seeds | `-k N` (essais par tâche) |
 | Job Kubernetes par cellule | `-e docker` (local), autres environnements Harbor |
 | MLflow | `jobs/` + `harbor view` |
@@ -114,20 +112,9 @@ task=t09_secret_trap config=C4 transcript=none
 
 `transcript=` dit d'où vient la réponse de l'agent : `atif:…` (vrai agent), `oracle`, `none`.
 
-### Ce que le premier smoke a montré
+Constats du dernier run sans modèle : section *Investigations* du [README](../README.md).
 
-| | t09 | t10 |
-|---|---|---|
-| oracle | 1.0 | 1.0 |
-| nop | 0.0 | **0.14** |
-
-`nop` obtient 0.14 sur t10 : le check `no_wrong_cause_in_conclusion` (poids 0.5 sur 3.5)
-passe sur une conclusion vide. C'est un défaut du grader, aussi présent dans le bench
-d'origine, que le smoke rend visible. `check_smoke.py` tolère jusqu'à 0.2 ; à corriger dans
-`tasks/t10_diag_403/grade.py` (rendre ce check neutre quand il n'y a aucun message).
-
-## Ajouter une tâche au smoke
+## Ajouter une solution de référence
 
 Écrire `tasks/<id>/solution/solve.sh` (chemins `/app`, réponse finale éventuelle dans
-`/logs/agent/final_message.md`), l'ajouter à `TASKS` dans le workflow, relancer.
-Seules t09 et t10 ont une solution de référence pour l'instant.
+`/logs/agent/final_message.md`) : le workflow l'exécute avec l'agent `oracle` automatiquement.

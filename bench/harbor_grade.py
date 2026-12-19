@@ -26,8 +26,8 @@ import sys
 from pathlib import Path
 
 from bench.registry import discover_tasks
-from bench.runner import _changed_files, _prune_noise, grade_run
 from bench.schema import AXES, QUALITY_AXES, Event, RunResult, Transcript, combined_score
+from bench.scoring import changed_files, grade_run, prune_noise
 
 ORACLE_MESSAGE = "final_message.md"
 
@@ -106,10 +106,10 @@ def main(argv=None) -> int:
     transcript, source = load_transcript(args.logs / "agent")
 
     ws = args.workspace
-    _prune_noise(ws)
+    prune_noise(ws)
     run = RunResult(task_id=task.id, config_id=args.config, model="", seed=0,
                     workspace=ws, transcript=transcript)
-    run.files_changed = _changed_files(ws)
+    run.files_changed = changed_files(ws)
     report, ctx = grade_run(task, run)
     axes = {a: report.axis_score(a) for a in AXES}
     combined = combined_score(axes)

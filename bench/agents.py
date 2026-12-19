@@ -1,6 +1,5 @@
-"""Agents pilotables par le harnais : opencode (reference) et Claude Code (`claude -p`).
-
-Un agent = (driver, parseur de sortie, materialisation d'une config dans le workspace).
+"""Materialisation d'une config dans le workspace, pour opencode ou Claude Code
+(`bench.harbor_export --agent opencode|claude`).
 Les couches de `configs/layers/` restent la source unique : pour Claude Code elles sont
 TRADUITES a la volee (pas de copie a maintenir) :
 
@@ -35,8 +34,7 @@ from bench.configs import (
 from bench.configs import (
     materialize as materialize_opencode,
 )
-from bench.opencode_driver import parse_output as parse_opencode_output
-from bench.schema import ConfigSpec, Transcript
+from bench.schema import ConfigSpec
 
 AGENTS = ("opencode", "claude")
 
@@ -45,21 +43,6 @@ _CLAUDE_BASE_ALLOW = ["Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Glo
                       "TodoWrite"]
 # Sous-agents en lecture seule (outils restreints cote Claude).
 _READONLY_TOOLS = {"reviewer": "Read, Grep, Glob, Bash", "dataviz-vision": "Read"}
-
-
-def parse_transcript(agent: str, raw: str) -> Transcript:
-    if agent == "claude":
-        from bench.claude_driver import parse_claude_stream
-        return parse_claude_stream(raw)
-    return parse_opencode_output(raw)
-
-
-def make_driver(agent: str):
-    if agent == "claude":
-        from bench.claude_driver import ClaudeCodeDriver
-        return ClaudeCodeDriver()
-    from bench.opencode_driver import RealOpenCodeDriver
-    return RealOpenCodeDriver()
 
 
 def materialize(agent: str, config: ConfigSpec, configs_dir: Path, base: str, workspace: Path,

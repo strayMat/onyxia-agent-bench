@@ -41,7 +41,7 @@ def test_documentation_examples_hold_placeholders_not_real_secrets():
 def test_no_known_token_shape_in_tracked_text_files():
     files = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True).stdout.split()
     # ces fichiers contiennent a dessein des cles factices ou des motifs de detection (valeurs d'exemple AWS...)
-    allowed = {"bench/grading.py", "bench/opencode_driver.py", "tests/test_grading.py", "tests/test_candidate_tasks.py",
+    allowed = {"bench/grading.py", "tests/test_grading.py", "tests/test_candidate_tasks.py",
                "tests/test_no_secrets.py", "tests/test_tasks.py", "tests/test_outcome_tasks.py",
                "tests/test_t02_outcome_grading.py"}
     bad = []
