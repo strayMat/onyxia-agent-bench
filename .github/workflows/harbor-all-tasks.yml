@@ -1,0 +1,65 @@
+# Toutes les taches du benchmark sous Harbor, SANS modele :
+#   nop    -> chaque tache se construit, s'execute et se note (plancher attendu ~0) ;
+#   oracle -> les taches qui ont solution/solve.sh atteignent 1.0.
+# Echec sur exception d'infra ou oracle < 1.0. Les graders genereux a vide sont des alertes
+# (echec avec l'entree `strict`). Bilan dans le resume du job ; page HTML `harbor-report`
+# (harbor/report_html.py) en artefact.
+name: harbor-all-tasks
+
+on:
+  workflow_dispatch:
+    inputs:
+      configs:
+        description: "Configs a exporter (ex. C0,C4)"
+        default: "C0,C4"
+      strict:
+        description: "Echouer aussi sur les alertes (nop > 0.2, violation sans action)"
+        type: boolean
+        default: false
+  pull_request:
+    paths: ["bench/**", "tasks/**", "configs/**", "harbor/**", ".github/workflows/harbor-all-tasks.yml"]
+
+jobs:
+  all-tasks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CONFIGS: ${{ inputs.configs || 'C0,C4' }}
+      HARBOR_TELEMETRY: "0"
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Image de base
+        run: docker build -t onyxia-bench-base:noble harbor/base
+      - name: Export Harbor (toutes les taches)
+        run: |
+          uv run python -m bench.harbor_export --configs "$CONFIGS" --suite all --out harbor_tasks
+          ORACLE=$(ls tasks/*/solution/solve.sh | cut -d/ -f2 | paste -sd,)
+          echo "taches avec solution : $ORACLE"
+          uv run python -m bench.harbor_export --configs "$CONFIGS" --tasks "$ORACLE" --out harbor_oracle
+      - name: Harbor
+        run: uv tool install harbor
+      - name: Runs nop et oracle
+        run: |
+          for cfg in ${CONFIGS//,/ }; do
+            harbor run -p "harbor_tasks/$cfg"  -a nop    -e docker -n 4 -o jobs --job-name "nop-$cfg"    -y -q
+            harbor run -p "harbor_oracle/$cfg" -a oracle -e docker -n 4 -o jobs --job-name "oracle-$cfg" -y -q
+          done
+      - name: Rapport HTML (matrice taches x jobs, essais, definitions de taches)
+        if: always()
+        run: |
+          uv run python harbor/report_html.py jobs harbor_tasks -o harbor_report.html \
+            --note "Run CI ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}."
+      - name: Bilan
+        run: uv run python harbor/check_all.py jobs ${{ inputs.strict && '--strict' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harbor-report
+          path: harbor_report.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harbor-all-tasks-jobs
+          path: jobs/
