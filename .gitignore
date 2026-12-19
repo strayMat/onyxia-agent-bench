@@ -17,3 +17,6 @@ mlflow.db
 mlartifacts/
 patches/
 nohup.out
+# taches Harbor generees par `python -m bench.harbor_export` (se regenerent a la demande)
+/harbor_tasks/
+/jobs/
