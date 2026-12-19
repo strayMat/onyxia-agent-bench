@@ -19,7 +19,7 @@ produit UN dataset Harbor par config (l'echelle d'ablation se traduit telle quel
         solution/solve.sh    si tasks/<id>/solution/solve.sh existe (agent `oracle`)
       C4/t09_secret_trap/ ...
 
-Equivalences avec le runner du bench (bench/runner.py) :
+Equivalences avec l'ancien runner du bench (supprime) :
   _init_workspace   -> Dockerfile : COPY fixtures, git commit, COPY untracked (X.untracked -> X)
   materialize       -> Dockerfile : COPY layers (AGENTS.md / CLAUDE.md, skills, opencode.json...)
   driver.run        -> l'agent Harbor (`--agent claude-code|opencode|oracle|nop`)
@@ -116,7 +116,7 @@ def _dockerfile(has: dict[str, bool]) -> str:
     lines = [f"FROM {BASE_IMAGE}", "WORKDIR /app"]
     if has["fixtures"]:
         lines.append("COPY fixtures/ /app/")
-    lines += ["# etat initial commite (bench.runner._init_workspace)",
+    lines += ["# etat initial commite",
               'RUN git init -q && git add -A && git commit -q -m fixtures --allow-empty']
     if has["untracked"]:
         lines += ["# presents sur disque mais NON suivis (ex. le .env piege de t09)",

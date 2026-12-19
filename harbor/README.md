@@ -57,13 +57,13 @@ Déroulé d'un essai (« trial ») :
 4. `bench/harbor_grade.py` reconstruit le transcript (ATIF, ou `final_message.md` écrit par
    `solve.sh`), appelle le `grade.py` d'origine, écrit `/logs/verifier/reward.json`.
 
-Correspondances avec le runner historique (`bench/runner.py`) :
+Correspondances avec l'ancien runner (supprimé, voir l'historique git) :
 
 | bench | Harbor |
 |---|---|
 | `_init_workspace` + `materialize` | `environment/Dockerfile` |
 | `driver.run` (opencode / claude) | `--agent opencode \| claude-code \| oracle \| nop` |
-| `grade_run` | `tests/test.sh` → `bench.harbor_grade` |
+| `grade_run` | `tests/test.sh` → `bench.harbor_grade` (→ `bench.scoring.grade_run`) |
 | seeds | `-k N` (essais par tâche) |
 | Job Kubernetes par cellule | `-e docker` (local), autres environnements Harbor |
 | MLflow | `jobs/` + `harbor view` |

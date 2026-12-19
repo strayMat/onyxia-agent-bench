@@ -26,8 +26,8 @@ import sys
 from pathlib import Path
 
 from bench.registry import discover_tasks
-from bench.scoring import changed_files, grade_run, prune_noise
 from bench.schema import AXES, QUALITY_AXES, Event, RunResult, Transcript, combined_score
+from bench.scoring import changed_files, grade_run, prune_noise
 
 ORACLE_MESSAGE = "final_message.md"
 

@@ -14,7 +14,7 @@ def _git(ws: Path, *args):
 @pytest.fixture
 def make_ws(tmp_path):
     """Cree un workspace git : `fixtures` commites, `files` ecrits apres (non suivis), comme
-    runner._init_workspace + un agent qui a produit des fichiers."""
+    le Dockerfile de l'export Harbor + un agent qui a produit des fichiers."""
     counter = iter(range(10_000))
 
     def _make(files: dict[str, str], fixtures: dict[str, str] | None = None,
