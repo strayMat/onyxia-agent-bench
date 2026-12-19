@@ -32,7 +32,6 @@ pour ce dernier.
 
 | workflow | quoi |
 |---|---|
-| `harbor-smoke.yml` | t09 + t10, oracle et nop, C0/C4 |
 | `harbor-all-tasks.yml` | les 21 tâches : nop partout, oracle là où `solution/solve.sh` existe ; échec sur exception ou oracle < 1.0, alertes sinon ; rapport HTML en artefact |
 
 ## Tâches
