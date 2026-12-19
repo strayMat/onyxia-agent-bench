@@ -16,4 +16,6 @@ _summary_tmp.json
 mlflow.db
 # taches Harbor generees par `python -m bench.harbor_export` (se regenerent a la demande)
 /harbor_tasks/
+/harbor_oracle/
+/harbor_report.html
 /jobs/
